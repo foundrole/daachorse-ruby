@@ -114,7 +114,7 @@ jobs:
           ruby-version: "3.4"
       - uses: rubygems/configure-rubygems-credentials@v2.2.0
         with:
-          owner: OWNER_ID_PENDING
+          owner: "257288"
       - name: Push gems
         run: |
           ls -l pkg
