@@ -62,14 +62,14 @@ jobs:
           if-no-files-found: error
 
   smoke-test:
-    name: Install ${{ matrix.platform }} gem on Ruby ${{ matrix.ruby }}
+    name: Install ${{ matrix.target.platform }} gem on Ruby ${{ matrix.ruby }}
     needs: cross-gem
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.target.os }}
     strategy:
       fail-fast: true
       matrix:
         ruby: ["3.3", "3.4", "4.0"]
-        include:
+        target:
           - os: ubuntu-latest
             platform: x86_64-linux
           - os: ubuntu-24.04-arm
@@ -79,7 +79,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: gem-${{ matrix.platform }}
+          name: gem-${{ matrix.target.platform }}
           path: pkg
       - uses: ruby/setup-ruby@v1
         with:
