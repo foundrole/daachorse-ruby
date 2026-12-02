@@ -10,7 +10,7 @@ Aho-Corasick automaton written in Rust.
 - `dump` / `load` so a built automaton can be saved to a file or shared
   between processes and loaded in milliseconds instead of rebuilt.
 - Precompiled native gems for Linux (glibc and musl, x86_64 and aarch64) and
-  macOS (x86_64 and arm64), Ruby 3.2 to 3.4. Other platforms compile from
+  macOS (x86_64 and arm64), Ruby 3.2 to 4.0. Other platforms compile from
   source and need a Rust toolchain.
 
 ## Installation
