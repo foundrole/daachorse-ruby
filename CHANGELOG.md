@@ -19,6 +19,6 @@ project uses [Semantic Versioning](https://semver.org/).
 - The GVL is released while an automaton is built and while long texts are
   searched by `find_all`, `find_all_flat` and `find_overlapping`.
 - Precompiled native gems for x86_64/aarch64 Linux (glibc and musl) and
-  x86_64/arm64 macOS, Ruby 3.2 to 4.0.
+  x86_64/arm64 macOS, Ruby 3.3 to 4.0.
 
 [0.1.0]: https://github.com/foundrole/daachorse-ruby/releases/tag/v0.1.0

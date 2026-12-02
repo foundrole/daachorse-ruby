@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
                      "case folding, and a dump/load format for sharing a built automaton between processes."
   spec.homepage = "https://github.com/foundrole/daachorse-ruby"
   spec.licenses = ["MIT", "Apache-2.0"]
-  spec.required_ruby_version = ">= 3.2.0"
+  spec.required_ruby_version = ">= 3.3.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage

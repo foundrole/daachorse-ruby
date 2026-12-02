@@ -54,7 +54,7 @@ jobs:
         id: cross-gem
         with:
           platform: ${{ matrix.platform }}
-          ruby-versions: "3.2,3.3,3.4,4.0"
+          ruby-versions: "3.3,3.4,4.0"
       - uses: actions/upload-artifact@v7
         with:
           name: gem-${{ matrix.platform }}
@@ -68,7 +68,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        ruby: ["3.2", "3.3", "3.4", "4.0"]
+        ruby: ["3.3", "3.4", "4.0"]
         include:
           - os: ubuntu-latest
             platform: x86_64-linux
