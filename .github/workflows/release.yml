@@ -1,0 +1,122 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  source-gem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - name: Check that the tag matches the gem version
+        run: |
+          version="$(ruby -Ilib -e 'require "daachorse/version"; print Daachorse::VERSION')"
+          test "v${version}" = "${GITHUB_REF_NAME}"
+      - run: bundle exec rake build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gem-source
+          path: pkg/*.gem
+          if-no-files-found: error
+
+  cross-gem:
+    name: Native gem for ${{ matrix.platform }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        platform:
+          - x86_64-linux
+          - aarch64-linux
+          - x86_64-linux-musl
+          - aarch64-linux-musl
+          - x86_64-darwin
+          - arm64-darwin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - uses: oxidize-rb/actions/cross-gem@v1
+        id: cross-gem
+        with:
+          platform: ${{ matrix.platform }}
+          ruby-versions: "3.2,3.3,3.4"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gem-${{ matrix.platform }}
+          path: ${{ steps.cross-gem.outputs.gem-path }}
+          if-no-files-found: error
+
+  smoke-test:
+    name: Install ${{ matrix.platform }} gem on Ruby ${{ matrix.ruby }}
+    needs: cross-gem
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        ruby: ["3.2", "3.3", "3.4"]
+        include:
+          - os: ubuntu-latest
+            platform: x86_64-linux
+          - os: ubuntu-24.04-arm
+            platform: aarch64-linux
+          - os: macos-latest
+            platform: arm64-darwin
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: gem-${{ matrix.platform }}
+          path: pkg
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - name: Install the precompiled gem and use it
+        run: |
+          gem install --local pkg/*.gem
+          ruby -e '
+            require "daachorse"
+            automaton = Daachorse::Automaton.new(%w[he she hers], match_kind: :leftmost_longest)
+            copy = Daachorse::Automaton.load(automaton.dump)
+            raise "unexpected matches" unless copy.find_all("ushers") == [[1, 4, 1]]
+            binary = $LOADED_FEATURES.grep(/daachorse\.(so|bundle)\z/).first
+            raise "not the precompiled binary: #{binary}" unless binary.include?("/#{RUBY_VERSION[/\A\d+\.\d+/]}/")
+            puts binary
+          '
+
+  publish:
+    needs: [source-gem, cross-gem, smoke-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: gem-*
+          path: pkg
+          merge-multiple: true
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
+        with:
+          owner: OWNER_ID_PENDING
+      - name: Push gems
+        run: |
+          ls -l pkg
+          for gem in pkg/*-*-*.gem; do gem push "$gem"; done
+          gem push "pkg/daachorse-${GITHUB_REF_NAME#v}.gem"

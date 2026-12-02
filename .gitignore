@@ -1,0 +1,9 @@
+/.bundle/
+/pkg/
+/tmp/
+/target/
+/vendor/
+*.bundle
+*.so
+*.dll
+*.gem

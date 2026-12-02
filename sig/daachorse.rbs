@@ -1,0 +1,32 @@
+module Daachorse
+  VERSION: String
+
+  class Error < StandardError
+  end
+
+  class FormatError < Error
+  end
+
+  class Automaton
+    type match_kind = :standard | :leftmost_longest | :leftmost_first
+
+    MATCH_KINDS: Array[match_kind]
+
+    def self.new: (Array[String] patterns, ?match_kind: match_kind, ?ascii_case_insensitive: boolish) -> Automaton
+    def self.load: (String bytes) -> Automaton
+
+    def each_match: (String text) { (Integer start, Integer finish, Integer value) -> void } -> self
+                  | (String text) -> Enumerator[[Integer, Integer, Integer], self]
+    def each_overlapping: (String text) { (Integer start, Integer finish, Integer value) -> void } -> self
+                        | (String text) -> Enumerator[[Integer, Integer, Integer], self]
+    def find_all: (String text) -> Array[[Integer, Integer, Integer]]
+    def find_all_flat: (String text) -> Array[Integer]
+    def find_overlapping: (String text) -> Array[[Integer, Integer, Integer]]
+    def match?: (String text) -> bool
+    def dump: () -> String
+    def match_kind: () -> match_kind
+    def ascii_case_insensitive?: () -> bool
+    def heap_bytes: () -> Integer
+    def num_states: () -> Integer
+  end
+end

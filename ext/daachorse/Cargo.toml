@@ -1,0 +1,18 @@
+[package]
+name = "daachorse"
+version = "0.1.0"
+edition = "2021"
+authors = ["FoundRole <argus@foundrole.com>"]
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+daachorse = "=5.1.0"
+magnus = "0.8"
+rb-sys = { version = "0.9.130", features = ["stable-api-compiled-fallback"] }
+
+[build-dependencies]
+rb-sys-env = "0.2.3"
