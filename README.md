@@ -13,7 +13,7 @@ Aho-Corasick automaton written in Rust.
   macOS (x86_64 and arm64), Ruby 3.3 to 4.0. Other platforms compile from
   source and need a Rust toolchain.
 
-Maintained by [FoundRole](https://foundrole.com), where it finds skill names
+Maintained by [FoundRole](https://www.foundrole.com), where it finds skill names
 in job postings.
 
 ## Installation
