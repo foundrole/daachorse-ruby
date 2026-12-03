@@ -49,10 +49,10 @@ Patterns and texts are compared as raw bytes, whatever their encoding. Every
 offset is a byte offset, so use `String#byteslice` to extract a match:
 
 ```ruby
-text = "Grüße aus Köln"
-start, finish, = Daachorse::Automaton.new(["Köln"]).find_all(text).first
-[start, finish]                       # => [12, 17]
-text.byteslice(start, finish - start) # => "Köln"
+text = "café menu"
+start, finish, = Daachorse::Automaton.new(["menu"]).find_all(text).first
+[start, finish]                       # => [6, 10], although "menu" is the 6th to 9th character
+text.byteslice(start, finish - start) # => "menu"
 ```
 
 ### Match kinds

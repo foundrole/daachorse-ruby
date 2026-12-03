@@ -99,26 +99,26 @@ class TestDaachorse < Minitest::Test
   end
 
   def test_offsets_are_bytes_in_multibyte_text
-    automaton = Daachorse::Automaton.new(%w[Köln], match_kind: :leftmost_longest)
-    text = "Grüße aus Köln"
+    automaton = Daachorse::Automaton.new(%w[menu], match_kind: :leftmost_longest)
+    text = "café menu"
 
     start, finish, = automaton.find_all(text).first
 
-    assert_equal [12, 17], [start, finish]
-    assert_equal "Köln", text.byteslice(start, finish - start)
+    assert_equal [6, 10], [start, finish]
+    assert_equal "menu", text.byteslice(start, finish - start)
   end
 
   def test_ascii_case_insensitive_folds_ascii_only
-    automaton = Daachorse::Automaton.new(["Straße", "ABC", "é"],
+    automaton = Daachorse::Automaton.new(["Café", "ABC", "é"],
                                          match_kind: :leftmost_longest, ascii_case_insensitive: true)
-    text = "Ärger STRAßE … aBc É é"
+    text = "naïve CAFé … aBc É é"
 
     hits = automaton.find_all(text)
 
     assert automaton.ascii_case_insensitive?
     assert_equal [0, 1, 2], hits.map(&:last)
-    assert_equal %w[STRAßE aBc é], hits.map { |start, finish, _| text.byteslice(start, finish - start) }
-    assert_equal "Ärger STRAßE … aBc É é", text
+    assert_equal %w[CAFé aBc é], hits.map { |start, finish, _| text.byteslice(start, finish - start) }
+    assert_equal "naïve CAFé … aBc É é", text
   end
 
   def test_case_sensitive_by_default
