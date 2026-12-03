@@ -99,13 +99,13 @@ class TestDaachorse < Minitest::Test
   end
 
   def test_offsets_are_bytes_in_multibyte_text
-    automaton = Daachorse::Automaton.new(%w[мир], match_kind: :leftmost_longest)
-    text = "привет, мир"
+    automaton = Daachorse::Automaton.new(%w[Köln], match_kind: :leftmost_longest)
+    text = "Grüße aus Köln"
 
     start, finish, = automaton.find_all(text).first
 
-    assert_equal [14, 20], [start, finish]
-    assert_equal "мир", text.byteslice(start, finish - start)
+    assert_equal [12, 17], [start, finish]
+    assert_equal "Köln", text.byteslice(start, finish - start)
   end
 
   def test_ascii_case_insensitive_folds_ascii_only

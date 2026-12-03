@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  BUNDLE_WITHOUT: bench
+
 jobs:
   test:
     name: Ruby ${{ matrix.ruby }} on ${{ matrix.os }}

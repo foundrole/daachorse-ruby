@@ -49,9 +49,10 @@ Patterns and texts are compared as raw bytes, whatever their encoding. Every
 offset is a byte offset, so use `String#byteslice` to extract a match:
 
 ```ruby
-text = "привет, мир"
-start, finish, = Daachorse::Automaton.new(["мир"]).find_all(text).first
-text.byteslice(start, finish - start) # => "мир"
+text = "Grüße aus Köln"
+start, finish, = Daachorse::Automaton.new(["Köln"]).find_all(text).first
+[start, finish]                       # => [12, 17]
+text.byteslice(start, finish - start) # => "Köln"
 ```
 
 ### Match kinds
@@ -151,24 +152,53 @@ An automaton is immutable after it is built and can be shared between threads.
 
 ## Benchmarks
 
-Measured by the author on an Apple M1 Max, macOS, Ruby 3.4.9, release build of
-this gem, with 200,000 random ASCII patterns of 4 to 16 characters drawn from
-`a`–`z`, space, `-` and `.` (2.0 MB of pattern text), `:leftmost_longest`:
+Compared with [ahocorasick-rust](https://rubygems.org/gems/ahocorasick-rust)
+2.4.0, which wraps the Rust `aho-corasick` crate. Both use
+`:leftmost_longest` and find the same matches.
 
-| Measurement                         | Value       |
-|-------------------------------------|-------------|
-| Build                               | 0.45 s      |
-| `heap_bytes`                        | 18.5 MB     |
-| States                              | 1,402,017   |
-| Dump size                           | 18.5 MB     |
-| `dump`                              | 9 ms        |
-| `load` (best of 5)                  | 7 ms        |
-| Process RSS growth after `load` only | 18.6 MB    |
-| `find_all` over 1 MB of random text | 25 ms       |
+Setup: Apple M1 Max, macOS, Ruby 3.4.9, daachorse 0.1.0. Patterns are random
+lowercase words of 4 to 16 letters. The text is 1 MB of random words, and every
+tenth word is one of the patterns. Times are the best of 5 runs. Memory is the
+growth of the process RSS, each measured in a fresh process.
 
-Building needs far more memory than the finished automaton (the process RSS
-grew by about 190 MB during the build above), which is one reason to build
-once and `load` the dump everywhere else.
+### 200,000 patterns
+
+| Measurement | daachorse | ahocorasick-rust |
+|---|---:|---:|
+| Memory held by the automaton | **36.9 MB** | 81.5 MB |
+| Search 1 MB, all 25,804 matches with offsets | **18.2 ms** | 45.0 ms |
+| Build | **425 ms** | 548 ms |
+| Memory peak while building | 200 MB | **81.5 MB** |
+| Save to bytes / dump size | **yes**, 19.1 MB | no |
+| Load a saved automaton | **8.1 ms** | not possible, rebuild instead |
+
+### By number of patterns
+
+| Patterns | Memory held, MB<br>daachorse / ahocorasick-rust | Search 1 MB, ms<br>daachorse / ahocorasick-rust | Build, ms<br>daachorse / ahocorasick-rust | Load, ms<br>daachorse |
+|---:|---:|---:|---:|---:|
+| 1,000 | 0.5 / 1.3 | 6.9 / 11.2 | 3.9 / 2.5 | 0.1 |
+| 10,000 | 2.5 / 6.8 | 8.6 / 14.7 | 13.0 / 10.2 | 0.4 |
+| 100,000 | 19.1 / 48.0 | 10.2 / 32.1 | 171 / 172 | 4.0 |
+| 200,000 | 36.9 / 81.5 | 18.2 / 45.0 | 425 / 548 | 8.1 |
+
+What this means:
+
+- With many patterns, daachorse holds about 2.2 times less memory and searches
+  2.5 to 3 times faster.
+- Building needs more memory than the finished automaton: 200 MB at the peak
+  for 200,000 patterns. Build once, `dump`, and `load` the bytes in every other
+  process. A load takes milliseconds and holds only the 36.9 MB.
+- With a thousand patterns or fewer, both are fast enough that the choice does
+  not matter.
+
+The search columns compare `find_all` with `lookup_with_positions`, the call in
+each gem that returns every match with its offsets. Reproduce with:
+
+```sh
+bundle install
+bundle exec rake compile
+bundle exec ruby -Ilib bench/compare.rb
+```
 
 ## Development
 
